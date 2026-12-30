@@ -1,4 +1,10 @@
+
+/* =========================================
+   PERFIS PROFISSIONAIS
+========================================= */
+
 const PERFIS = {
+
     geral: {
         nome: "Visão geral",
 
@@ -68,43 +74,47 @@ const PERFIS = {
 
         destaque: ["claude", "python"]
     }
+
 };
 
-
-/* =========================
+/* =========================================
    ELEMENTOS
-========================= */
+========================================= */
 
 const elementoPerfis = document.querySelector("#perfis");
 const elementoLead = document.querySelector("#lead");
 const elementoStack = document.querySelector("#stack-grid");
 const botaoTema = document.querySelector("#tema");
 
-
-/* =========================
+/* =========================================
    ARMAZENAMENTO
-========================= */
+========================================= */
 
 function guardar(chave, valor) {
+
     try {
         localStorage.setItem(chave, valor);
+
     } catch (erro) {
         console.warn("Não foi possível salvar a preferência.", erro);
     }
+
 }
 
 function ler(chave) {
+
     try {
         return localStorage.getItem(chave);
+
     } catch (erro) {
         return null;
     }
+
 }
 
-
-/* =========================
+/* =========================================
    PERFIS PROFISSIONAIS
-========================= */
+========================================= */
 
 function aplicarPerfil(chave) {
 
@@ -112,19 +122,19 @@ function aplicarPerfil(chave) {
 
     if (!perfil) return;
 
-    // Atualiza o texto principal
     elementoLead.textContent = perfil.texto;
 
-    // Atualiza a ordem dos cards
     const cards = Array.from(
         elementoStack.querySelectorAll(".card")
     );
 
     cards.sort((a, b) => {
+
         const ordemA = perfil.ordem[a.dataset.k] ?? 99;
         const ordemB = perfil.ordem[b.dataset.k] ?? 99;
 
         return ordemA - ordemB;
+
     });
 
     cards.forEach(card => {
@@ -140,7 +150,6 @@ function aplicarPerfil(chave) {
 
     });
 
-    // Atualiza os botões
     document.querySelectorAll(".perfil-btn").forEach(botao => {
 
         const selecionado = botao.dataset.perfil === chave;
@@ -155,12 +164,12 @@ function aplicarPerfil(chave) {
     });
 
     guardar("perfil", chave);
+
 }
 
-
-/* =========================
+/* =========================================
    CRIAÇÃO DOS BOTÕES
-========================= */
+========================================= */
 
 function criarPerfis() {
 
@@ -183,10 +192,9 @@ function criarPerfis() {
 
 }
 
-
-/* =========================
+/* =========================================
    TEMA CLARO E ESCURO
-========================= */
+========================================= */
 
 function aplicarTema(tema) {
 
@@ -203,8 +211,8 @@ function aplicarTema(tema) {
     );
 
     guardar("tema", tema);
-}
 
+}
 
 function alternarTema() {
 
@@ -218,17 +226,60 @@ function alternarTema() {
 
 }
 
+/* =========================================
+   ANIMAÇÕES DE INTERFACE
+========================================= */
 
-/* =========================
+function iniciarAnimacoes() {
+
+    const elementos = document.querySelectorAll(
+        ".card, .secao__cabecalho, .sobre__conteudo, .servicos__cta"
+    );
+
+    if (!("IntersectionObserver" in window)) {
+        elementos.forEach(elemento => {
+            elemento.classList.add("visivel");
+        });
+        return;
+    }
+
+    const observador = new IntersectionObserver(
+        (entradas, observer) => {
+
+            entradas.forEach(entrada => {
+
+                if (entrada.isIntersecting) {
+
+                    entrada.target.classList.add("visivel");
+
+                    observer.unobserve(entrada.target);
+                }
+
+            });
+
+        },
+        {
+            threshold: 0.12
+        }
+    );
+
+    elementos.forEach(elemento => {
+
+        elemento.classList.add("revelar");
+        observador.observe(elemento);
+
+    });
+
+}
+
+/* =========================================
    INICIALIZAÇÃO
-========================= */
+========================================= */
 
 function iniciar() {
 
-    // Cria os botões de perfil
     criarPerfis();
 
-    // Recupera o perfil salvo
     const perfilSalvo = ler("perfil");
 
     const perfilInicial =
@@ -236,7 +287,6 @@ function iniciar() {
 
     aplicarPerfil(perfilInicial);
 
-    // Recupera o tema salvo
     const temaSalvo = ler("tema");
 
     const temaInicial =
@@ -246,11 +296,10 @@ function iniciar() {
 
     aplicarTema(temaInicial);
 
-    // Evento do botão de tema
     botaoTema.addEventListener("click", alternarTema);
+
+    iniciarAnimacoes();
 
 }
 
-
-// Executa quando o documento estiver carregado
 iniciar();
